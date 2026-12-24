@@ -80,10 +80,13 @@
 #define KWS_MAX_LEN_RATIO       2.0f    /* skip templates > 2x longer/shorter   */
 #endif
 #ifndef KWS_ACCEPT_COST
-#define KWS_ACCEPT_COST         2.0f    /* TUNE: best avg frame distance        */
+// #define KWS_ACCEPT_COST         2.0f    /* TUNE: best avg frame distance        */
+#define KWS_ACCEPT_COST         2.2f    /* TUNE: best avg frame distance        */
 #endif
 #ifndef KWS_MAX_RATIO
-#define KWS_MAX_RATIO          0.60f    /* TUNE: best/second-best word must be
+// #define KWS_MAX_RATIO          0.60f    /* TUNE: best/second-best word must be
+                                          //  below this, else ambiguous           */
+#define KWS_MAX_RATIO          0.90f    /* TUNE: best/second-best word must be
                                            below this, else ambiguous           */
 #endif
 #ifndef KWS_ENROLL_CONSIST_COST

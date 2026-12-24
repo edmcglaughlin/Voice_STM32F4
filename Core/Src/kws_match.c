@@ -1,4 +1,4 @@
-cl/**
+/**
  * kws_match.c - CMN, DTW, decision
  *
  * DTW uses the symmetric step pattern
@@ -17,7 +17,7 @@ static float s_cur[KWS_MAX_FRAMES + 1U];
 
 void KwsMatch_Cmn(kws_utt_t *u)
 {
-    float mean[KWS_NCOEF];cl
+    float mean[KWS_NCOEF];
     uint32_t i, k;
 
     if (u->nframes == 0U) {

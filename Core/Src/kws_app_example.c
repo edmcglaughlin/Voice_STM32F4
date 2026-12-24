@@ -31,10 +31,13 @@
 #include "kws.h"
 
 #ifndef APP_LOG
-#define APP_LOG 1
+#define APP_LOG 0
+#endif
+#ifndef APP_LOG2
+#define APP_LOG2 1
 #endif
 
-#define APP_NUM_WORDS   4U
+#define APP_NUM_WORDS   11U
 
 #define LED_GREEN   GPIO_PIN_12
 #define LED_ORANGE  GPIO_PIN_13
@@ -43,6 +46,9 @@
 
 static osMessageQueueId_t s_tokenQ;
 static osTimerId_t        s_redTimer, s_blueTimer, s_greenTimer;
+
+char Labels[11][10] = { "light", "clear", "blink", "red", "green", "blue",
+"orange", "all", "rotate", "right", "left" };
 
 /* ------------------------------------------------------------------ */
 /* LEDs                                                                */
@@ -136,10 +142,11 @@ void KWS_OnEvent(const kws_event_t *ev)
     case KWS_EV_MATCH:
     case KWS_EV_NO_MATCH:
     case KWS_EV_TOKEN_DROPPED:
-        printf("%s: best %d (%.2f) second %d (%.2f) reason %d, %lu frames\n",
+			printf("%s: best %d: %s (%.2f) second %d: %s (%.2f) reason %d, %lu frames\n",
                (ev->type == KWS_EV_MATCH) ? "MATCH" :
                (ev->type == KWS_EV_NO_MATCH) ? "no match" : "DROPPED",
-               ev->word, (double)ev->cost, ev->secondWord, (double)ev->secondCost,
+               ev->word, Labels[ev->word], (double)ev->cost, ev->secondWord, Labels[ev->secondWord],  
+								 (double)ev->secondCost,
                ev->detail, (unsigned long)ev->nframes);
         break;
     case KWS_EV_ERASED:
@@ -166,8 +173,8 @@ static void state_machine_thread(void *arg)
         if (osMessageQueueGet(s_tokenQ, &tok, NULL, osWaitForever) == osOK) {
             /* TODO: feed tok into the real state machine */
             led_flash(s_greenTimer, LED_GREEN, 400U);
-#if APP_LOG
-            printf("state machine got token %lu\n", (unsigned long)tok);
+#if APP_LOG2
+					printf("state machine got token %lu: %s\n", (unsigned long)tok, Labels[(int) tok]);
 #endif
         }
     }
