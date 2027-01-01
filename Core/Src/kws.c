@@ -69,6 +69,7 @@ static osMessageQueueId_t s_tokenQ;
 static osMessageQueueId_t s_reqQ;
 static osMessageQueueId_t s_freeQ;
 static volatile uint32_t  s_epoch;
+static volatile uint32_t  s_allowMask = 0xFFFFFFFFUL;
 
 /* static RTX objects: no dependence on RTX dynamic memory sizes */
 static osRtxThread_t       s_featTcb;
@@ -233,6 +234,13 @@ static float best_cost_for_word(const kws_utt_t *u, uint16_t word)
     return best;
 }
 
+static void send_token(kws_token_t tok)
+{
+    if (s_tokenQ != NULL) {
+        (void)osMessageQueuePut(s_tokenQ, &tok, 0U, 0U);
+    }
+}
+
 static void recognize(kws_utt_t *u)
 {
     kws_event_t ev;
@@ -249,12 +257,13 @@ static void recognize(kws_utt_t *u)
         ev.type   = KWS_EV_NO_MATCH;
         ev.detail = KWS_REJ_TOO_LONG;
         KWS_OnEvent(&ev);
+        send_token(KWS_TOKEN_NO_MATCH);
         return;
     }
 
     KwsMatch_Cmn(u);
     t = KwsStore_List(&n);
-    KwsMatch_Classify(u, t, n, &r);
+    KwsMatch_Classify(u, t, n, s_allowMask, &r);
 
     ev.word       = r.word;
     ev.cost       = r.cost;
@@ -272,12 +281,11 @@ static void recognize(kws_utt_t *u)
         if (r.word < 0) {
             ev.detail = KWS_REJ_NO_TEMPLATES;
         } else if (r.cost > KWS_ACCEPT_COST) {
-						// ECM
-						printf("reject cost: (%.2f)\n", r.cost);
             ev.detail = KWS_REJ_COST;
         } else {
             ev.detail = KWS_REJ_AMBIGUOUS;
         }
+        send_token(KWS_TOKEN_NO_MATCH);
     }
     KWS_OnEvent(&ev);
 }
@@ -540,4 +548,9 @@ int KWS_DeleteWord(uint16_t word)
 int KWS_EraseAll(void)
 {
     return post(REQ_ERASE_ALL, 0U, 0U, 0U);
+}
+
+void KWS_SetAllowedWords(uint32_t mask)
+{
+    s_allowMask = mask;          /* single 32-bit store: atomic on Cortex-M */
 }

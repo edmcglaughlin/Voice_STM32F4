@@ -10,8 +10,9 @@
  *                and owns all flash access
  *
  * On a match the recognizer puts a kws_token_t (the word index) into the
- * message queue passed to KWS_Init; the application's state machine thread
- * reads it from there. The queue must be created with
+ * message queue passed to KWS_Init; an utterance that was heard but not
+ * accepted puts KWS_TOKEN_NO_MATCH. The application's state machine thread
+ * reads them from there. The queue must be created with
  * msg_size == sizeof(kws_token_t).
  */
 #ifndef KWS_H
@@ -23,6 +24,10 @@
 #include "kws_config.h"
 
 typedef uint32_t kws_token_t;          /* matched word: 0 .. KWS_MAX_WORDS-1 */
+
+/* Sent instead of a word when an utterance was heard but not accepted
+ * (too long, no allowed word close enough, or ambiguous). */
+#define KWS_TOKEN_NO_MATCH   0x100U
 
 #define KWS_OK          0
 #define KWS_EBUSY     (-1)             /* request queue full                 */
@@ -81,6 +86,11 @@ int  KWS_Enroll(uint16_t word, uint8_t takes, bool replace);  /* takes 0 = defau
 int  KWS_Cancel(void);
 int  KWS_DeleteWord(uint16_t word);
 int  KWS_EraseAll(void);
+
+/* Restrict recognition to the words whose bits are set (bit w = word w).
+ * Takes effect from the next utterance; callable from any thread.
+ * Default: all words allowed. Enrollment is not affected. */
+void KWS_SetAllowedWords(uint32_t mask);
 
 /* Status hook, called in the recognizer thread. Weak default does nothing;
  * define your own to drive LEDs or log costs while tuning. Keep it short:

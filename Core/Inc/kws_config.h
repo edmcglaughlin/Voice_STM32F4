@@ -17,7 +17,7 @@
 
 /* ---------------- vocabulary / storage ---------------------------------- */
 #ifndef KWS_MAX_WORDS
-#define KWS_MAX_WORDS            11U    /* tokens 0..KWS_MAX_WORDS-1            */
+#define KWS_MAX_WORDS            16U    /* tokens 0..KWS_MAX_WORDS-1            */
 #endif
 #ifndef KWS_DEFAULT_REPS
 #define KWS_DEFAULT_REPS          4U    /* templates recorded per word          */
@@ -80,12 +80,9 @@
 #define KWS_MAX_LEN_RATIO       2.0f    /* skip templates > 2x longer/shorter   */
 #endif
 #ifndef KWS_ACCEPT_COST
-// #define KWS_ACCEPT_COST         2.0f    /* TUNE: best avg frame distance        */
-#define KWS_ACCEPT_COST         2.2f    /* TUNE: best avg frame distance        */
+#define KWS_ACCEPT_COST         2.0f    /* TUNE: best avg frame distance        */
 #endif
 #ifndef KWS_MAX_RATIO
-// #define KWS_MAX_RATIO          0.60f    /* TUNE: best/second-best word must be
-                                          //  below this, else ambiguous           */
 #define KWS_MAX_RATIO          0.90f    /* TUNE: best/second-best word must be
                                            below this, else ambiguous           */
 #endif

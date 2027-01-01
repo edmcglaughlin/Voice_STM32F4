@@ -123,7 +123,7 @@ float KwsMatch_Dtw(const kws_utt_t *u, const kws_tpl_t *t, float abandon)
 }
 
 void KwsMatch_Classify(const kws_utt_t *u, const kws_tpl_t *tpl, uint32_t count,
-                       kws_result_t *res)
+                       uint32_t allowMask, kws_result_t *res)
 {
     float wordBest[KWS_MAX_WORDS];
     /* Above this, a template can neither be accepted nor be a close enough
@@ -138,7 +138,8 @@ void KwsMatch_Classify(const kws_utt_t *u, const kws_tpl_t *tpl, uint32_t count,
 
     for (i = 0; i < count; i++) {
         float ratio, c;
-        if (tpl[i].word >= KWS_MAX_WORDS) {
+        if ((tpl[i].word >= KWS_MAX_WORDS) ||
+            ((allowMask & (1UL << tpl[i].word)) == 0U)) {
             continue;
         }
         ratio = (float)u->nframes / (float)tpl[i].nframes;

@@ -39,9 +39,11 @@ void  KwsMatch_Quantize(const kws_utt_t *u, int16_t *dst);
  * KWS_COST_INF once the cost is certain to exceed 'abandon'. */
 float KwsMatch_Dtw(const kws_utt_t *u, const kws_tpl_t *t, float abandon);
 
-/* Compare against every template, keep the best template per word, then
- * apply KWS_ACCEPT_COST and KWS_MAX_RATIO. */
+/* Compare against every template whose word is set in allowMask (bit w =
+ * word w), keep the best template per word, then apply KWS_ACCEPT_COST and
+ * KWS_MAX_RATIO. Words outside the mask are never considered, so they can't
+ * win and can't make the result ambiguous. */
 void  KwsMatch_Classify(const kws_utt_t *u, const kws_tpl_t *tpl, uint32_t count,
-                        kws_result_t *res);
+                        uint32_t allowMask, kws_result_t *res);
 
 #endif /* KWS_MATCH_H */

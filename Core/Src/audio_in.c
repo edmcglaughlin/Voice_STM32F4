@@ -79,7 +79,7 @@ static int pdm_filter_init(void)
     pdmConfig.decimation_factor     = PDM_FILTER_DEC_FACTOR_64;
     pdmConfig.output_samples_number = PCM_PER_MS;
     // ECM -- pdmConfig.mic_gain              = 24;
-    pdmConfig.mic_gain              = 44;
+    pdmConfig.mic_gain              = 30;
     if (PDM_Filter_setConfig(&pdmHandle, &pdmConfig) != 0U) {
         return -2;
     }
